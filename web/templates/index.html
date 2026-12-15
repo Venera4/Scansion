@@ -53,7 +53,7 @@
         <dt>Scansion</dt>
         <dd class="scan">{{ scansion_affichee }}</dd>
         <dt>Schéma des cinq premiers pieds</dt>
-        <dd>{% if classement.signature %}<strong>{{ classement.signature }}</strong> · D = dactyle, S = spondée{% else %}À vérifier{% endif %}</dd>
+        <dd>{% if classement.signature %}{{ classement.signature }}{% else %}À vérifier{% endif %}</dd>
         <dt>Mètre</dt>
         <dd>{{ "Hexamètre" if analyse.analysis == "hexameter" else "À vérifier" }}</dd>
         <dt>Variations</dt>
