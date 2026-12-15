@@ -55,16 +55,14 @@ def index():
                             analyse = document.scannedDocument[0][1]
                     except (IndexError, ValueError):
                         app.logger.warning("Vers impossible à analyser dans Diorisis.")
-                variations = ""
+                classement = None
+                scansion_affichee = ""
                 if analyse:
-                    variations = classer_scansion(
+                    scansion_affichee = simplifier_scansion(
                         analyse["scansion"], analyse["analysis"]
-                    )["categories"]
-                scansion_affichee = (
-                    simplifier_scansion(analyse["scansion"], analyse["analysis"])
-                    if analyse else ""
-                )
-                resultats.append((vers, analyse, variations, scansion_affichee))
+                    )
+                    classement = classer_scansion(scansion_affichee, analyse["analysis"])
+                resultats.append((vers, analyse, classement, scansion_affichee))
 
     return render_template(
         "index.html", texte=texte, exemple=EXEMPLE, erreur=erreur, resultats=resultats
