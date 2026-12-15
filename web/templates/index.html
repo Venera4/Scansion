@@ -24,6 +24,8 @@
     dt { font-weight: 650; }
     dd { margin: 0 0 .45rem; }
     .scan { letter-spacing: .12em; font-size: 1.2rem; }
+    footer { margin-top: 1.5rem; color: #48596e; font-size: .875rem; }
+    footer a { color: #214766; }
   </style>
 </head>
 <body>
@@ -66,6 +68,11 @@
     {% endfor %}
   </section>
   {% endif %}
+  <footer>
+    Moteur <a href="https://github.com/alevatri/diorisisscan">Diorisis Scan</a>
+    · Alessandro Vatri
+    · <a href="https://github.com/alevatri/diorisisscan/blob/main/LICENSE">Licence MIT</a>
+  </footer>
 </main>
 <script>
   const exemple = document.getElementById("exemple");
