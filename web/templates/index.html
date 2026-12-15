@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scansion du grec ancien</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f3f5f8; color: #17263b; font: 1rem/1.6 system-ui, sans-serif; }
+    main { max-width: 52rem; margin: auto; padding: clamp(1.25rem, 5vw, 3.5rem); }
+    h1 { margin: 0; font: 600 clamp(2rem, 6vw, 3.2rem)/1.15 Georgia, serif; }
+    h2 { font-size: 1.4rem; }
+    label { display: block; font-weight: 650; margin-bottom: .4rem; }
+    form, article { background: white; border: 1px solid #d5dce7; border-radius: .75rem; padding: clamp(1rem, 4vw, 1.6rem); }
+    textarea { width: 100%; padding: .8rem; font: 1.1rem/1.55 Georgia, serif; border: 1px solid #65758c; border-radius: .35rem; resize: vertical; }
+    button { margin-top: .75rem; padding: .65rem 1rem; border: 0; border-radius: .35rem; background: #214766; color: white; font: inherit; font-weight: 650; cursor: pointer; }
+    button[type=button] { background: #e6edf4; color: #214766; }
+    :focus-visible { outline: 3px solid #1a75af; outline-offset: 3px; }
+    .hint { margin: 0 0 .65rem; color: #48596e; }
+    .error { color: #952e30; }
+    article { margin: .75rem 0; overflow-wrap: anywhere; }
+    .verse { margin: 0; font: 1.25rem/1.5 Georgia, serif; }
+    dl { margin-bottom: 0; }
+    dt { font-weight: 650; }
+    dd { margin: 0 0 .45rem; }
+    .scan { letter-spacing: .12em; font-size: 1.2rem; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Scansion du grec ancien</h1>
+  <p>Analysez vos hexamètres avec Diorisis Scan.</p>
+  <form method="post">
+    <label for="texte">Vers en grec ancien</label>
+    <p class="hint" id="aide">Collez jusqu’à 50 vers, à raison d’un vers par ligne.</p>
+    <textarea id="texte" name="texte" rows="6" maxlength="10000" required aria-describedby="aide" lang="grc" spellcheck="false">{{ texte }}</textarea>
+    {% if erreur %}<p class="error" role="alert">{{ erreur }}</p>{% endif %}
+    <button type="submit">Scander</button>
+    <button type="button" id="exemple" data-vers="{{ exemple }}" hidden>Insérer un exemple</button>
+  </form>
+  {% if resultats %}
+  <section aria-labelledby="resultats">
+    <h2 id="resultats" tabindex="-1">Résultats</h2>
+    {% for vers, analyse in resultats %}
+    <article>
+      <p class="verse" lang="grc">{{ vers }}</p>
+      {% if analyse and analyse.syllables %}
+      <dl>
+        <dt>Syllabification</dt>
+        <dd lang="grc">{% for syllabe, quantite in analyse.syllables %}{{ syllabe | replace('#', ' ') | trim }}{% if not loop.last %} · {% endif %}{% endfor %}</dd>
+        <dt>Scansion</dt>
+        <dd class="scan">{{ analyse.scansion }}</dd>
+        <dt>Mètre</dt>
+        <dd>{{ "Hexamètre" if analyse.analysis == "hexameter" else "À vérifier" }}</dd>
+      </dl>
+      {% else %}
+      <p>Aucune scansion disponible pour cette ligne.</p>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </section>
+  {% endif %}
+</main>
+<script>
+  const exemple = document.getElementById("exemple");
+  exemple.hidden = false;
+  exemple.addEventListener("click", () => {
+    const texte = document.getElementById("texte");
+    const saisie = texte.value.trimEnd();
+    texte.value = saisie ? saisie + "\n" + exemple.dataset.vers : exemple.dataset.vers;
+    texte.focus();
+  });
+  document.getElementById("resultats")?.focus();
+</script>
+</body>
+</html>
