@@ -41,7 +41,7 @@
   {% if resultats %}
   <section aria-labelledby="resultats">
     <h2 id="resultats" tabindex="-1">Résultats</h2>
-    {% for vers, analyse, variations in resultats %}
+    {% for vers, analyse, variations, scansion_affichee in resultats %}
     <article>
       <p class="verse" lang="grc">{{ vers }}</p>
       {% if analyse and analyse.syllables %}
@@ -49,7 +49,7 @@
         <dt>Syllabification</dt>
         <dd lang="grc">{% for syllabe, quantite in analyse.syllables %}{{ syllabe | replace('#', ' ') | trim }}{% if not loop.last %} · {% endif %}{% endfor %}</dd>
         <dt>Scansion</dt>
-        <dd class="scan">{{ analyse.scansion }}</dd>
+        <dd class="scan">{{ scansion_affichee }}</dd>
         <dt>Mètre</dt>
         <dd>{{ "Hexamètre" if analyse.analysis == "hexameter" else "À vérifier" }}</dd>
         <dt>Variations</dt>

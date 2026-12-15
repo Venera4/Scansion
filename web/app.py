@@ -1,3 +1,4 @@
+import re
 import sys
 from pathlib import Path
 from threading import Lock
@@ -17,6 +18,17 @@ app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 64 * 1024
 scanner_lock = Lock()
 EXEMPLE = "Μῆνιν ἄειδε θεὰ Πηληϊάδεω Ἀχιλῆος"
+
+
+def simplifier_scansion(scansion, metre):
+    scansion = scansion.translate(str.maketrans("–—", "--"))
+    if metre == "hexameter":
+        scansion = re.sub(r"[⏒⏓xX]$", "-", scansion)
+    # In a linked group, the final symbol carries the metrical quantity.
+    scansion = re.sub(r"(?:[⏑⏒⏓-]͜)+([⏑-])", r"\1", scansion)
+    if re.fullmatch(r"[-⏑]+", scansion):
+        return scansion
+    return "Quantités à vérifier"
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -48,7 +60,11 @@ def index():
                     variations = classer_scansion(
                         analyse["scansion"], analyse["analysis"]
                     )["categories"]
-                resultats.append((vers, analyse, variations))
+                scansion_affichee = (
+                    simplifier_scansion(analyse["scansion"], analyse["analysis"])
+                    if analyse else ""
+                )
+                resultats.append((vers, analyse, variations, scansion_affichee))
 
     return render_template(
         "index.html", texte=texte, exemple=EXEMPLE, erreur=erreur, resultats=resultats
