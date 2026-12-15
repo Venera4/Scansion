@@ -41,7 +41,7 @@
   {% if resultats %}
   <section aria-labelledby="resultats">
     <h2 id="resultats" tabindex="-1">Résultats</h2>
-    {% for vers, analyse in resultats %}
+    {% for vers, analyse, variations in resultats %}
     <article>
       <p class="verse" lang="grc">{{ vers }}</p>
       {% if analyse and analyse.syllables %}
@@ -52,9 +52,15 @@
         <dd class="scan">{{ analyse.scansion }}</dd>
         <dt>Mètre</dt>
         <dd>{{ "Hexamètre" if analyse.analysis == "hexameter" else "À vérifier" }}</dd>
+        <dt>Variations</dt>
+        <dd>{{ variations or "Pas de variations" }}</dd>
       </dl>
       {% else %}
       <p>Aucune scansion disponible pour cette ligne.</p>
+      <dl>
+        <dt>Variations</dt>
+        <dd>Pas de variations</dd>
+      </dl>
       {% endif %}
     </article>
     {% endfor %}

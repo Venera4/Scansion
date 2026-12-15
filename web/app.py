@@ -4,6 +4,8 @@ from threading import Lock
 
 from flask import Flask, render_template, request
 
+from diorisisscan.motifs_hexametres import classer_scansion
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "diorisisscan"))
 try:
     import datrie  # Ensure the scanner never attempts an interactive installation.
@@ -41,7 +43,12 @@ def index():
                             analyse = document.scannedDocument[0][1]
                     except (IndexError, ValueError):
                         app.logger.warning("Vers impossible à analyser dans Diorisis.")
-                resultats.append((vers, analyse))
+                variations = ""
+                if analyse:
+                    variations = classer_scansion(
+                        analyse["scansion"], analyse["analysis"]
+                    )["categories"]
+                resultats.append((vers, analyse, variations))
 
     return render_template(
         "index.html", texte=texte, exemple=EXEMPLE, erreur=erreur, resultats=resultats
