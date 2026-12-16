@@ -17,7 +17,8 @@
     button[type=button] { background: #e6edf4; color: #214766; }
     :focus-visible { outline: 3px solid #1a75af; outline-offset: 3px; }
     .hint { margin: 0 0 .65rem; color: #48596e; }
-    .error { color: #952e30; }
+    .error, .variation-detectee { color: #952e30; }
+    .variation-detectee { font-weight: 650; }
     article { margin: .75rem 0; overflow-wrap: anywhere; }
     .verse { margin: 0; font: 1.25rem/1.5 Georgia, serif; }
     dl { margin-bottom: 0; }
@@ -45,7 +46,7 @@
     <h2 id="resultats" tabindex="-1">Résultats</h2>
     {% for vers, analyse, classement, scansion_affichee in resultats %}
     <article>
-      <p class="verse" lang="grc">{{ vers }}</p>
+      <p class="verse"><strong>Vers {{ loop.index }}</strong> · <span lang="grc">{{ vers }}</span></p>
       {% if analyse and analyse.syllables %}
       <dl>
         <dt>Syllabification</dt>
@@ -57,7 +58,7 @@
         <dt>Mètre</dt>
         <dd>{{ "Hexamètre" if analyse.analysis == "hexameter" else "À vérifier" }}</dd>
         <dt>Variations</dt>
-        <dd>{{ classement.categories or "Pas de variations" }}</dd>
+        <dd{% if classement.categories %} class="variation-detectee"{% endif %}>{{ classement.categories or "Pas de variations" }}</dd>
       </dl>
       {% else %}
       <p>Aucune scansion disponible pour cette ligne.</p>
