@@ -5,7 +5,7 @@ from threading import Lock
 
 from flask import Flask, render_template, request
 
-from diorisisscan.motifs_hexametres import classer_scansion
+from diorisisscan.motifs_hexametres import classer_scansion, detecter_motifs
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "diorisisscan"))
 try:
@@ -18,6 +18,11 @@ app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 64 * 1024
 scanner_lock = Lock()
 EXEMPLE = "Μῆνιν ἄειδε θεὰ Πηληϊάδεω Ἀχιλῆος"
+TITRES_REPETITIONS = {
+    "signatures_identiques": "Répétition simple",
+    "encadrement": "Retour du schéma",
+    "encadrement_complementaire": "Encadrement complémentaire",
+}
 
 
 def simplifier_scansion(scansion, metre):
@@ -64,8 +69,19 @@ def index():
                     classement = classer_scansion(scansion_affichee, analyse["analysis"])
                 resultats.append((vers, analyse, classement, scansion_affichee))
 
+    vers_classes = [
+        {"numero": numero, **classement}
+        for numero, (_, analyse, classement, _) in enumerate(resultats, start=1)
+        if analyse and analyse["syllables"]
+    ]
+    repetitions = [
+        {**motif, "titre": TITRES_REPETITIONS[motif["type"]]}
+        for motif in detecter_motifs(vers_classes, distances=(2,), tailles_partielles=())
+        if motif["type"] in TITRES_REPETITIONS
+    ]
     return render_template(
-        "index.html", texte=texte, exemple=EXEMPLE, erreur=erreur, resultats=resultats
+        "index.html", texte=texte, exemple=EXEMPLE, erreur=erreur,
+        resultats=resultats, repetitions=repetitions,
     ), 400 if erreur else 200
 
 

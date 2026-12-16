@@ -20,6 +20,7 @@
     .error, .variation-detectee { color: #952e30; }
     .variation-detectee { font-weight: 650; }
     article { margin: .75rem 0; overflow-wrap: anywhere; }
+    article:target { outline: 2px solid #214766; scroll-margin-top: 1rem; }
     .verse { margin: 0; font: 1.25rem/1.5 Georgia, serif; }
     dl { margin-bottom: 0; }
     dt { font-weight: 650; }
@@ -45,7 +46,7 @@
   <section aria-labelledby="resultats">
     <h2 id="resultats" tabindex="-1">Résultats</h2>
     {% for vers, analyse, classement, scansion_affichee in resultats %}
-    <article>
+    <article id="vers-{{ loop.index }}" tabindex="-1">
       <p class="verse"><strong>Vers {{ loop.index }}</strong> · <span lang="grc">{{ vers }}</span></p>
       {% if analyse and analyse.syllables %}
       <dl>
@@ -69,6 +70,21 @@
       {% endif %}
     </article>
     {% endfor %}
+  </section>
+  {% endif %}
+  {% if repetitions %}
+  <section aria-labelledby="titre-repetitions">
+    <h2 id="titre-repetitions">Répétitions</h2>
+    <ul>
+      {% for motif in repetitions %}
+      <li>
+        <strong>{{ motif.titre }}</strong>
+        · Vers {% for numero in range(motif.debut, motif.fin + 1) %}<a href="#vers-{{ numero }}">{{ numero }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
+        · {% if motif.repetitions %}<code>{{ motif.motif }}</code> × {{ motif.repetitions }}
+        {% else %}<code>{{ motif.signatures | replace(' / ', ' → ') }}</code>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
   </section>
   {% endif %}
   <footer>
